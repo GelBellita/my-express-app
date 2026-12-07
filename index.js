@@ -1,8 +1,9 @@
 const express = require('express');
 const app = express();
-const port = 3000;
+const path = require('path');
+const port = process.env.PORT || 3000;
 
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 
 app.use((req, res, next) => {
@@ -35,6 +36,11 @@ app.post('/submit', (req, res) => {
     res.json(items);
 });
 
-app.listen(port, () => {
-    console.log(`Server running at http://localhost:${port}`);
-});
+// Start server locally; on Vercel the exported app is used instead
+if (require.main === module) {
+    app.listen(port, () => {
+        console.log(`Server running at http://localhost:${port}`);
+    });
+}
+
+module.exports = app;
